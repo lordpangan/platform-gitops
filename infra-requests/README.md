@@ -15,17 +15,32 @@ spend — review carefully, and keep teardown one clean step.
 
 ## Conventions
 
-**Namespaces are the tenancy boundary.** Claims live in a namespace that belongs
-to whoever owns the workload — not in `argocd`, which is the GitOps controller's
-own namespace. The composed `Workspace` is created in the claim's namespace too,
+**A project is a tenant, and one team owns it.** Each project has its own
+platform: a VPC and an EKS cluster. The workloads of the project run on that
+cluster, and different teams can own them.
+
+| Project | Environment | Owner |
+|---|---|---|
+| `atlas` | prd | `platform` |
+| `team-a` | dev | `team-a` |
+| `team-b` | dev | `team-b` |
+
+**The owner is set once, on the project's namespace.** It is the annotation
+`terasky.backstage.io/owner` in `namespace.yaml`, for example
+`group:default/team-a`. Every claim in the namespace has that owner. Don't put
+the annotation on a claim. To change an owner, open a PR.
+
+**Each project has one namespace on the management cluster, with the same name.**
+It holds the project's claims (the requests), not its workloads. Claims don't go
+in `argocd`, which is the GitOps controller's own namespace.
+The composed `Workspace` is created in the claim's namespace too,
 and the namespace is part of the OpenTofu state key, so the choice is load-bearing
 rather than cosmetic. Namespaces are committed here alongside the claims that
 need them.
 
 **One folder per project and environment.** Claims live at
-`<project>/<environment>/<name>.yaml`, for example `atlas/prd/vpc.yaml`. A
-project is the tenant: it holds several services and shares its infra between
-them. The folder is the environment. It decides who must approve a change
+`<project>/<environment>/<name>.yaml`, for example `atlas/prd/vpc.yaml`. The
+folder is the environment. It decides who must approve a change
 (`.github/CODEOWNERS`). `mode` is separate: it is only the size and cost
 profile, so a `prd` claim can use `mode: dev`. See
 [ADR 0009](../docs/adr/0009-trunk-and-staged-promotion.md).

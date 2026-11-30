@@ -13,7 +13,7 @@ metadata:
   labels:
     target: component
 spec:
-  owner: group:default/guests
+  owner: group:default/platform
   type: infrastructure
 
   parameters:

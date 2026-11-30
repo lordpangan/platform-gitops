@@ -106,6 +106,11 @@ the XRD's `spec`. **Change it together with `definition.yaml`.** The edit
 template replaces the whole `spec`, so a field missing from the copy is
 dropped on the next edit.
 
+The create form asks for the project and the environment, not for an owner. The
+owner comes from the project's namespace (see
+[`../infra-requests/README.md`](../infra-requests/README.md)). To add a project,
+add its namespace file, then add it to `target` in both create forms.
+
 `_shared/backstage-template.yaml` is the edit template (`update-claim`) for
 every kind. It isn't an API, so it has no XRD next to it. See control-plane
 ADR 0010.
