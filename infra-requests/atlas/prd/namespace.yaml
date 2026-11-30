@@ -4,3 +4,5 @@ metadata:
   name: atlas
   annotations:
     argocd.argoproj.io/sync-wave: "0"
+    # The owner of every claim in this project (control-plane ADR 0014).
+    terasky.backstage.io/owner: group:default/platform
