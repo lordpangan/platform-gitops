@@ -149,8 +149,8 @@ spec:
 
                     # Worst create path: cluster 30 + vpc-cni 10 + node group 20 + other addons 10
                     # = 70m, below the provider kill of 90m (control-plane ADR 0011). When a timeout
-                    # fires, tofu fails cleanly, saves state and releases the lock. The next
-                    # reconcile retries.
+                    # fires, tofu fails cleanly, saves state and releases the lock. A resource that
+                    # timed out on create is saved as tainted, so the next reconcile replaces it.
                     timeouts = {
                       create = "30m"
                       update = "30m"

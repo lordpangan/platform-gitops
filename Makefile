@@ -129,9 +129,9 @@ test-eks:  ## Render the XEKSCluster (dev) claim and assert the composed Workspa
 	check '"tenant" += *var.tenant'         'tenant tag = claim namespace'; \
 	check '"cluster" += *var.cluster_name'  'cluster identity tag'; \
 	check '"mode" += *var.mode'             'mode tag = mode (env comes from the claim tags)'; \
-	check 'create = "30m"'                  'cluster create timeout 30m'; \
-	check 'create = "10m"'                  'addons create timeout 10m'; \
-	check 'create = "20m"'                  'node group create timeout 20m'; \
+	got="$$(echo "$$out" | grep -oE 'addons_timeouts = \{|timeouts = \{|create = "[0-9]+m"' | tr '\n' ' ')"; \
+	want='timeouts = { create = "30m" addons_timeouts = { create = "10m" timeouts = { create = "20m" '; \
+	if [ "$$got" = "$$want" ]; then echo "  ok: create timeouts: cluster 30m, addons 10m, node group 20m"; else echo "  FAIL: create timeouts in the wrong block: $$got"; fail=1; fi; \
 	refute '"env" += *var.cluster_name'     'env is not the cluster name (old bug)'; \
 	refute '<no value>'                     'no unresolved template values'; \
 	if [ $$fail -eq 0 ]; then echo "PASS — XEKSCluster (dev) renders the expected Workspace"; else echo "FAIL — XEKSCluster render assertions"; exit 1; fi
