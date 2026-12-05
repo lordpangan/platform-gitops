@@ -128,7 +128,10 @@ test-eks:  ## Render the XEKSCluster (dev) claim and assert the composed Workspa
 	check 'value: sandbox'                  'networkRef passed through'; \
 	check '"tenant" += *var.tenant'         'tenant tag = claim namespace'; \
 	check '"cluster" += *var.cluster_name'  'cluster identity tag'; \
-	check '"env" += *var.mode'              'env tag = mode'; \
+	check '"mode" += *var.mode'             'mode tag = mode (env comes from the claim tags)'; \
+	check 'create = "30m"'                  'cluster create timeout 30m'; \
+	check 'create = "10m"'                  'addons create timeout 10m'; \
+	check 'create = "20m"'                  'node group create timeout 20m'; \
 	refute '"env" += *var.cluster_name'     'env is not the cluster name (old bug)'; \
 	refute '<no value>'                     'no unresolved template values'; \
 	if [ $$fail -eq 0 ]; then echo "PASS — XEKSCluster (dev) renders the expected Workspace"; else echo "FAIL — XEKSCluster render assertions"; exit 1; fi
