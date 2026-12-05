@@ -189,6 +189,89 @@ Before you pin back, check that the revision exists:
 kubectl get compositionrevisions -l crossplane.io/composition-name=xnetwork,release=0.1.1
 ```
 
+## Approval (designed, not enforced)
+
+Nothing here is on yet. The `main` ruleset requires a PR and the checks above.
+It requires 0 approvals, and code owner review is off. `.github/CODEOWNERS` has
+one active line.
+
+Why not on: there is one personal GitHub account. There is no organization, so
+there are no GitHub teams. There is no second approver. Backstage opens every PR
+as the `backstack` bot, so GitHub never sees the requester as the author.
+Enforcement would protect nothing, and a demo would be dishonest. The reasons
+and the rejected options are in
+[platform-control-plane ADR 0015](../platform-control-plane/docs/adr/0015-access-and-approval-framework.md).
+
+### Who approves what
+
+| Change | Path | Approver |
+|---|---|---|
+| Platform API | `definitions/` | `platform` |
+| Infra claim (VPC, EKS), dev or prd | `infra-requests/<project>/<env>/` | `platform` |
+| Workload (future) | `app-requests/<project>/<env>/<service>.yaml` | the team that owns the workload |
+| New workload file (future) | same folder | the team that owns the cluster (the project owner) |
+| `CODEOWNERS` itself | `.github/CODEOWNERS` | `platform` |
+
+Example: `team-a` edits its own VPC. The PR touches `infra-requests/team-a/dev/`,
+so `platform` approves. Example: `team-a` changes its `payments` workload on
+`team-b`'s cluster. The file belongs to `team-a`, so a second `team-a` member
+approves. A change by `team-b` to that file asks `team-a`.
+
+The workload layout does not exist yet. The proposal keeps the layout of
+[ADR 0009](./docs/adr/0009-trunk-and-staged-promotion.md):
+`app-requests/<project>/<env>/<service>.yaml`, one `CODEOWNERS` line per
+service file. The line is added in the PR that adds the service. GitHub reads
+`CODEOWNERS` from the base branch, so that new file is covered by the project
+and environment line, not by its own line.
+
+An author cannot approve their own PR. So a PR needs a reviewer who is not the
+author. A team of one cannot approve its own work. Plan two members for
+`platform`.
+
+### Turn it on
+
+Do these in order. The first four need a GitHub organization.
+
+1. Create a GitHub organization.
+2. Transfer `platform-gitops` (and the other two repos) to it. GitHub keeps
+   redirects from the old URLs. Then change `backstage_gitops_owner` in
+   `platform-control-plane`, and the repo URLs in the templates
+   (`repoUrl` and `source-file-url`, both name `lordpangan`).
+3. Create the teams `platform`, `team-a`, `team-b`. Add the members. Give each
+   team **Write** access to this repo. Without write access, GitHub ignores the
+   team as an owner.
+4. Make PRs come from the signed-in user, so GitHub can block self-approval.
+   Follow "PRs as the signed-in user" in the
+   [platform-portal README](../platform-portal/README.md).
+5. In `.github/CODEOWNERS`, replace `<org>` with the organization name and
+   uncomment the lines for `definitions/`, `.github/CODEOWNERS` and
+   `infra-requests/`. Remove the old `@lordpangan` line. Leave the
+   `app-requests/` lines commented until that folder exists.
+6. Edit the ruleset on `main` (Settings, Rules, Rulesets). Keep every setting
+   that is on now, including each required check in the table above. Then set:
+   - Require a pull request before merging.
+   - Required approvals: 1.
+   - Dismiss stale pull request approvals when new commits are pushed.
+   - Require review from Code Owners.
+   - Require approval of the most recent reviewable push.
+7. Merge the CODEOWNERS change last. Until the ruleset has code owner review,
+   the lines only ask for reviews.
+
+### Check that it works
+
+1. In GitHub, open the CODEOWNERS file. It shows no error banner. Any line
+   marked with an error is skipped.
+2. As a `team-a` member, request a VPC for `team-a/dev` in Backstage. The PR
+   must be authored by that user, not by the bot.
+3. Look at the PR. It must ask `platform` for review, not `team-a`.
+4. Try to approve it as the author. GitHub must refuse.
+5. Approve it as a `platform` member. The merge button must unlock.
+6. Push one more commit. The approval must be dismissed.
+
+Not checked: this has never run. The CODEOWNERS syntax was read against the
+GitHub docs. The ruleset option names are from memory of the GitHub UI, so
+compare them with the page when you apply.
+
 ## Documentation
 
 Decisions and the alternatives rejected live in [`docs/adr/`](./docs/adr/).
