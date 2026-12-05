@@ -6,6 +6,11 @@ apiVersion: apiextensions.crossplane.io/v1
 kind: Composition
 metadata:
   name: xekscluster
+  labels:
+    # The release of this Composition, in semver. Bump it on every change
+    # (ADR 0010). Each new revision copies it, so a pinned claim's revision
+    # shows which release it runs.
+    release: "0.1.0"
 spec:
   compositeTypeRef:
     apiVersion: platform.meridian.io/v1alpha1
@@ -122,7 +127,7 @@ spec:
                         "managed-by" = "crossplane"
                         "layer"      = "eks"
                         "cluster"    = var.cluster_name
-                        "env"        = var.mode
+                        "mode"       = var.mode
                       },
                     )
                   }
@@ -142,6 +147,21 @@ spec:
 
                     endpoint_public_access = true
 
+                    # Worst create path: cluster 30 + vpc-cni 10 + node group 20 + other addons 10
+                    # = 70m, below the provider kill of 90m (control-plane ADR 0011). When a timeout
+                    # fires, tofu fails cleanly, saves state and releases the lock. A resource that
+                    # timed out on create is saved as tainted, so the next reconcile replaces it.
+                    timeouts = {
+                      create = "30m"
+                      update = "30m"
+                      delete = "20m"
+                    }
+                    addons_timeouts = {
+                      create = "10m"
+                      update = "10m"
+                      delete = "10m"
+                    }
+
                     eks_managed_node_groups = {
                       default = {
                         instance_types = [var.instance_type]
@@ -149,6 +169,12 @@ spec:
                         min_size       = var.min_size
                         desired_size   = var.desired_size
                         max_size       = var.max_size
+
+                        timeouts = {
+                          create = "20m"
+                          update = "20m"
+                          delete = "20m"
+                        }
                       }
                     }
 

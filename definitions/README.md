@@ -97,6 +97,21 @@ A CI gate enforces this on every PR. See
 [CI gates](../README.md#ci-gates) for what it checks, what it can't see, and
 how to run it locally (`make check-release`).
 
+## Timeouts
+
+Every slow resource in a Composition needs its own tofu timeout. The provider
+kills a tofu run after 90m (control-plane
+[ADR 0011](https://github.com/lordpangan/platform-control-plane/blob/main/docs/adr/0011-opentofu-runs-time-out-before-the-provider-kills-them.md)).
+A kill saves no state and leaves the state lock. A resource timeout makes tofu
+fail cleanly instead.
+
+**Rule:** the sum of the resource timeouts on one apply path stays below the
+provider timeout.
+
+Example, the EKS create path: cluster 30m + vpc-cni addon 10m + node group 20m +
+other addons 10m = 70m, below 90m. If a new Composition needs more, raise the
+provider timeout first.
+
 ## Backstage forms
 
 Each API folder can hold a `backstage-template.yaml`. ArgoCD skips it; Backstage
