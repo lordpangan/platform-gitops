@@ -1,3 +1,36 @@
 # Who must approve a change to an environment (ADR 0009).
 # One line per project and environment. A line can also name one service's file.
+#
+# The last matching line wins. Keep broad lines first.
+#
+# Today there is one GitHub account and no organization, so only the first
+# active line works. The commented lines are the full design. To turn it on,
+# follow "Approval (designed, not enforced)" in README.md.
+#
+# Rules:
+#   - Infra changes (definitions/ and infra-requests/, dev or prd): platform.
+#   - Workload changes (app-requests/, not built yet): the team that owns the
+#     workload. A new workload file has no line yet, so the line for its
+#     project and environment (the cluster owner) applies.
+#   - Replace <org> with the GitHub organization. A team handle needs write
+#     access to the repo. A handle that does not exist is ignored silently.
+
+# Active today.
 /infra-requests/atlas/prd/   @lordpangan
+
+# Future: platform approves the platform API and every infra claim.
+# /definitions/                  @<org>/platform
+# /.github/CODEOWNERS            @<org>/platform
+# /infra-requests/atlas/prd/     @<org>/platform
+# /infra-requests/team-a/dev/    @<org>/platform
+# /infra-requests/team-b/dev/    @<org>/platform
+
+# Future: workloads (folder does not exist yet). The project and environment
+# line is the cluster owner. It covers a new workload file.
+# /app-requests/atlas/prd/       @<org>/platform
+# /app-requests/team-a/dev/      @<org>/team-a
+# /app-requests/team-b/dev/      @<org>/team-b
+# One line per workload file names the team that owns it. It beats the lines
+# above. Example: team-a runs payments on team-b's cluster, so team-b is not
+# asked when team-a changes it, and team-a is asked when anyone else changes it.
+# /app-requests/team-b/dev/payments.yaml   @<org>/team-a
