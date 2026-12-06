@@ -66,7 +66,7 @@ test-xnetwork:  ## Render the XNetwork claim and assert the composed Workspace
 	check 'ap-southeast-1'             'region pinned to Singapore (residency)'; \
 	check 'terraform-aws-modules/vpc'  'community vpc module referenced'; \
 	check 'value: sandbox'             'network_name = claim name'; \
-	check 'value: 192.168.0.0/16'        'cidr passed through'; \
+	check 'value: 192.168.0.0/20'        'dev preset: cidr 192.168.0.0/20'; \
 	check 'value: "2"'                 'azCount passed through'; \
 	check 'managed-by'                 'mandatory platform tags injected'; \
 	check '"tenant" += *var.tenant'    'tenant tag = claim namespace'; \
@@ -83,7 +83,7 @@ test-xnetwork-prd:  ## Render the XNetwork (prd) claim and assert the prd preset
 	fail=0; \
 	check()  { if echo "$$out" | grep -qE "$$1"; then echo "  ok: $$2"; else echo "  FAIL: $$2"; fail=1; fi; }; \
 	refute() { if echo "$$out" | grep -qE "$$1"; then echo "  FAIL: $$2"; fail=1; else echo "  ok: $$2"; fi; }; \
-	check 'value: 172.16.0.0/12' 'prd preset: cidr 172.16.0.0/12'; \
+	check 'value: 172.16.0.0/16' 'prd preset: cidr 172.16.0.0/16'; \
 	check 'value: "3"'           'prd preset: azCount 3'; \
 	check 'value: "true"'        'prd preset: NAT gateway on'; \
 	check 'value: "false"'       'prd preset: map public IP on launch'; \
@@ -98,7 +98,7 @@ test-xnetwork-override:  ## Render an override claim and assert explicit spec.* 
 	check 'value: 192.168.0.0/16' 'override wins: cidr'; \
 	check 'value: "3"'            'un-set field holds: azCount still prd preset (3)'; \
 	check 'value: "true"'         'platform-fixed: NAT stays on for prd (not overridable)'; \
-	refute 'value: 172.16.0.0/12' 'cidr preset did not leak (no 172.16.0.0/12)'; \
+	refute 'value: 172.16.0.0/16' 'cidr preset did not leak (no 172.16.0.0/16)'; \
 	refute '<no value>'           'no unresolved template values'; \
 	if [ $$fail -eq 0 ]; then echo "PASS — XNetwork override beats preset per-field"; else echo "FAIL — XNetwork override assertions"; exit 1; fi
 
